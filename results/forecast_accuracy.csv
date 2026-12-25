@@ -1,0 +1,61 @@
+cut,group,method,forecasts,units,weighted_error,bias
+all,all,Average of last 4 weeks,1548556,28448704.0,0.331,-0.0101
+all,all,Average of last 8 weeks,1548556,28448704.0,0.3476,-0.0153
+all,all,Same weeks last year,1548556,28448704.0,0.5687,-0.072
+all,all,Forecast model,1548556,28448704.0,0.2922,-0.0632
+all,all,Forecast model without prices,1548556,28448704.0,0.2939,-0.0634
+department,FOODS_1,Average of last 4 weeks,110160,2219641.0,0.3547,-0.0119
+department,FOODS_1,Average of last 8 weeks,110160,2219641.0,0.3675,-0.0153
+department,FOODS_1,Same weeks last year,110160,2219641.0,0.6165,-0.1117
+department,FOODS_1,Forecast model,110160,2219641.0,0.3202,-0.075
+department,FOODS_1,Forecast model without prices,110160,2219641.0,0.321,-0.0764
+department,FOODS_2,Average of last 4 weeks,198763,3700592.0,0.3349,-0.0149
+department,FOODS_2,Average of last 8 weeks,198763,3700592.0,0.3549,-0.0235
+department,FOODS_2,Same weeks last year,198763,3700592.0,0.5744,-0.1411
+department,FOODS_2,Forecast model,198763,3700592.0,0.2956,-0.067
+department,FOODS_2,Forecast model without prices,198763,3700592.0,0.2962,-0.0677
+department,FOODS_3,Average of last 4 weeks,418783,12812909.0,0.3247,-0.0127
+department,FOODS_3,Average of last 8 weeks,418783,12812909.0,0.3524,-0.019
+department,FOODS_3,Same weeks last year,418783,12812909.0,0.5668,-0.0128
+department,FOODS_3,Forecast model,418783,12812909.0,0.2765,-0.0636
+department,FOODS_3,Forecast model without prices,418783,12812909.0,0.2798,-0.0635
+department,HOBBIES_1,Average of last 4 weeks,212080,2510352.0,0.3382,-0.0033
+department,HOBBIES_1,Average of last 8 weeks,212080,2510352.0,0.3296,-0.0056
+department,HOBBIES_1,Same weeks last year,212080,2510352.0,0.5705,-0.1256
+department,HOBBIES_1,Forecast model,212080,2510352.0,0.3144,-0.0556
+department,HOBBIES_1,Forecast model without prices,212080,2510352.0,0.3146,-0.0578
+department,HOBBIES_2,Average of last 4 weeks,75862,280750.0,0.6603,-0.0091
+department,HOBBIES_2,Average of last 8 weeks,75862,280750.0,0.6343,-0.0092
+department,HOBBIES_2,Same weeks last year,75862,280750.0,0.8403,-0.0483
+department,HOBBIES_2,Forecast model,75862,280750.0,0.5896,-0.1113
+department,HOBBIES_2,Forecast model without prices,75862,280750.0,0.5883,-0.1179
+department,HOUSEHOLD_1,Average of last 4 weeks,270360,5578124.0,0.2865,-0.0039
+department,HOUSEHOLD_1,Average of last 8 weeks,270360,5578124.0,0.294,-0.0072
+department,HOUSEHOLD_1,Same weeks last year,270360,5578124.0,0.5134,-0.1242
+department,HOUSEHOLD_1,Forecast model,270360,5578124.0,0.2615,-0.052
+department,HOUSEHOLD_1,Forecast model without prices,270360,5578124.0,0.2616,-0.0502
+department,HOUSEHOLD_2,Average of last 4 weeks,262548,1346336.0,0.4443,-0.0083
+department,HOUSEHOLD_2,Average of last 8 weeks,262548,1346336.0,0.445,-0.0117
+department,HOUSEHOLD_2,Same weeks last year,262548,1346336.0,0.6604,-0.0678
+department,HOUSEHOLD_2,Forecast model,262548,1346336.0,0.4093,-0.0796
+department,HOUSEHOLD_2,Forecast model without prices,262548,1346336.0,0.4102,-0.0829
+sales speed,under 1 a week,Average of last 4 weeks,306515,658864.0,0.861,-0.6102
+sales speed,under 1 a week,Average of last 8 weeks,306515,658864.0,0.8802,-0.6142
+sales speed,under 1 a week,Same weeks last year,306515,658864.0,2.3723,1.4299
+sales speed,under 1 a week,Forecast model,306515,658864.0,0.7789,-0.4667
+sales speed,under 1 a week,Forecast model without prices,306515,658864.0,0.7986,-0.4976
+sales speed,1 to 5 a week,Average of last 4 weeks,604959,3643719.0,0.5029,-0.0853
+sales speed,1 to 5 a week,Average of last 8 weeks,604959,3643719.0,0.5175,-0.0922
+sales speed,1 to 5 a week,Same weeks last year,604959,3643719.0,0.7334,-0.0202
+sales speed,1 to 5 a week,Forecast model,604959,3643719.0,0.4488,-0.11
+sales speed,1 to 5 a week,Forecast model without prices,604959,3643719.0,0.4491,-0.1128
+sales speed,5 to 20 a week,Average of last 4 weeks,482123,9576204.0,0.3342,-0.0013
+sales speed,5 to 20 a week,Average of last 8 weeks,482123,9576204.0,0.3484,-0.0071
+sales speed,5 to 20 a week,Same weeks last year,482123,9576204.0,0.5511,-0.1007
+sales speed,5 to 20 a week,Forecast model,482123,9576204.0,0.2995,-0.0565
+sales speed,5 to 20 a week,Forecast model without prices,482123,9576204.0,0.2996,-0.0568
+sales speed,over 20 a week,Average of last 4 weeks,154959,14569917.0,0.262,0.03
+sales speed,over 20 a week,Average of last 8 weeks,154959,14569917.0,0.2805,0.0256
+sales speed,over 20 a week,Same weeks last year,154959,14569917.0,0.4574,-0.1339
+sales speed,over 20 a week,Forecast model,154959,14569917.0,0.2262,-0.0376
+sales speed,over 20 a week,Forecast model without prices,154959,14569917.0,0.2284,-0.0358

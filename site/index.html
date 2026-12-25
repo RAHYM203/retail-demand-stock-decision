@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock decision calculator</title>
+<meta name="description" content="Is too much stock or too little more expensive? A calculator on real sales from ten Walmart stores.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--band:light-dark(#4fb3e8,#0f3a56);--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#eaf2f9);--soft:light-dark(#4d5d70,#a5b5c6);--line:light-dark(#d8e0e8,#2a3c50);--card:light-dark(#fff,#122236);
+--miss:light-dark(#f47230,#e76624);--hold:light-dark(#257de0,#338ced);--waste:light-dark(#00b894,#00a888);--grey:light-dark(#b4bfca,#5b6c7e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band>*{max-width:1160px;margin-inline:auto}
+.top{background:var(--band)}
+h1,h2,.big{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3.1rem);margin-block:0 14px}
+h2{font-size:1.55rem;margin-block:0 8px}
+p{margin-block:0 12px;max-width:68ch}.band>p{max-width:1160px}.band>p span{display:block;max-width:68ch}
+.tool{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);background:var(--card);border-radius:14px;margin-top:26px;overflow:hidden}
+form{padding:24px;border-right:1px solid var(--line);display:grid;gap:16px;align-content:start}
+label{display:block;font-size:.92rem}label b{float:right;font-variant-numeric:tabular-nums}
+label small{display:block;color:var(--soft);font-size:.82rem;line-height:1.4}
+select,button{width:100%;min-height:44px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--grey);border-radius:8px;padding:8px 12px}
+select{margin-top:4px}button{cursor:pointer}
+input[type=range]{width:100%;height:30px;margin:2px 0 0;accent-color:var(--hold);display:block}
+:focus-visible{outline:3px solid var(--miss);outline-offset:2px}
+.out{padding:24px}
+.big{font-size:clamp(1.5rem,3.4vw,2.1rem);margin-block:0 8px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px;margin:16px 0 20px;padding:0;list-style:none}
+.facts b{display:block;font:600 1.5rem/1.2 Outfit,Inter,sans-serif}.facts li{font-size:.9rem;color:var(--soft)}.facts b{color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.88rem;color:var(--soft);margin:4px 0 6px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+h3{font-size:1rem;margin:0 0 2px}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font:13px Inter,system-ui,sans-serif}svg text.ink{fill:var(--ink);font-weight:600}
+.note{color:var(--soft);font-size:.9rem}
+.rule{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:4px 20px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.rule small{display:block;color:var(--soft);font-size:.85rem;line-height:1.4}
+.bar{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;white-space:nowrap}.bar i{height:22px;border-radius:0 4px 4px 0;background:var(--grey);flex:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px 48px}ul.plain{padding-left:20px;margin:0}ul.plain li{margin:0 0 10px}
+.pale{background:light-dark(#e6f3fb,#10263a)}
+details{margin-top:14px}#more{margin:0}#more label{margin-top:14px}@media(min-width:801px){#more summary{display:none}}summary{cursor:pointer;min-height:32px;color:var(--soft)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:.88rem;width:100%}th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.85rem;line-height:1.45;padding:8px 11px;border-radius:6px;opacity:0;z-index:9;white-space:pre-line}
+@media(max-width:800px){.tool{grid-template-columns:minmax(0,1fr)}form{border-right:0;border-bottom:1px solid var(--line)}.cols,.rule{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){form,.out{padding:18px 14px}.facts{grid-template-columns:minmax(0,1fr)}.facts b{display:inline;margin-right:6px}}
+</style>
+</head>
+<body>
+<header class="band top">
+<h1>Too much stock or too little: which costs more?</h1>
+<p><span>For products that keep, too little. Once 4% to 5% of leftovers spoil each week, extra stock stops paying. Enter your own costs to see where your products fall.</span></p>
+<div class="tool">
+<form id="form">
+<label>Department<select id="dept"></select></label>
+<label>Leftovers that spoil each week <b id="wasteV"></b><input type="range" id="waste" min="0" max="6" step="1"><small>0% for products that keep. This changes the answer most.</small></label>
+<details id="more" open><summary>More cost settings</summary>
+<label>Margin <b id="marginV"></b><input type="range" id="margin" min="10" max="50" step="0.2"><small>Share of the shelf price left after paying the supplier.</small></label>
+<label>Missed sales you really lose <b id="lostV"></b><input type="range" id="lost" min="10" max="100" step="5"><small>Some shoppers pick another product or come back later.</small></label>
+<label>Storage cost per year <b id="holdV"></b><input type="range" id="hold" min="5" max="60" step="1"><small>As a share of the value of the stock: money tied up, space, handling.</small></label>
+<label>Delivery<select id="lead"><option value="h2">One week after ordering</option><option value="h1">Before the next week starts</option></select></label>
+</details>
+<button type="button" id="reset">Reset to the base case</button>
+</form>
+<div class="out" aria-live="polite">
+<p class="big" id="verdict"></p>
+<p id="why"></p>
+<ul class="facts" id="facts"></ul>
+<h3 id="chartTitle"></h3>
+<div class="key"><span><i style="background:var(--miss)"></i>Too little: margin on missed sales</span><span><i style="background:var(--hold)"></i>Too much: storage</span><span><i style="background:var(--waste)"></i>Too much: spoiled stock</span></div>
+<svg id="chart" role="img"></svg>
+<p class="note" id="chartNote"></p>
+</div>
+</div>
+</header>
+
+<section class="band">
+<h2 id="rulesTitle"></h2>
+<p class="note"><span>Yearly cost of missed sales, storage and spoilage under your settings. Each rule uses its own best safety setting, chosen on the year before.</span></p>
+<div id="rules"></div>
+<p class="note" id="speed" style="margin-top:14px"></p>
+</section>
+
+<section class="band pale">
+<h2>How far to trust this</h2>
+<div class="cols">
+<ul class="plain">
+<li><b>Real:</b> sales and prices for 3,049 products in 10 Walmart stores in California, Texas and Wisconsin, up to May 2016.</li>
+<li><b>Assumed:</b> margin, storage cost, spoilage, delivery time and the share of missed sales lost. The data has none of them. The starting values come from published sources.</li>
+<li><b>Simulated:</b> every dollar amount. A year of weekly orders was replayed for each product. These are not savings that Walmart made.</li>
+</ul>
+<ul class="plain">
+<li><b>Demand is higher than shown.</b> An empty shelf records no sales, whatever shoppers wanted. About 10% of product-days sit in unusual gaps without sales. If those were empty shelves, the forecast model would do slightly worse than the simple safety-stock rule in the base case.</li>
+<li><b>Not included:</b> pack sizes, minimum orders, shelf space and transport cost.</li>
+<li><b>Fresh food is harder to judge.</b> Product names are hidden, so you have to set the spoilage yourself. If a lot spoils you probably need daily delivery, and this page does not cover that.</li>
+</ul>
+</div>
+<details><summary>Show the numbers behind the chart</summary><div class="scroll"><table id="table"></table></div></details>
+<p class="note" style="margin-top:18px">Data: M5 competition, Walmart and the University of Nicosia.</p>
+</section>
+<div id="tip" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

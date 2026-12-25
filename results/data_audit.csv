@@ -1,0 +1,14 @@
+fact,value
+daily rows,59181090.0
+product-store series,30490.0
+duplicate product-store-days,0.0
+"units sold, all days",66927173.0
+share of product-store-days with zero sales,0.6799776584040612
+daily rows before the product had a price,12299413.0
+units sold in weeks without a price,0.0
+share of zero days once on sale,0.5960197626889499
+units on Christmas Day,78.0
+weekly rows,6688671.0
+weekly rows with price under 0.10,231.0
+units in the dropped two-day week,105856.0
+gaps in price history,0.0

@@ -1,0 +1,4 @@
+file,url,bytes,sha256,downloaded
+calendar.csv,https://huggingface.co/datasets/denephew/M5_Forecasting/resolve/727e8b594ced7825091038cb47823bd3dccdd806/calendar.csv,103469,d12b5914ef03e66649adf5dd9e996e6602251c22b7a6af8f1f7e3aa12f8860f5,2026-12-25
+sales_train_evaluation.csv,https://huggingface.co/datasets/denephew/M5_Forecasting/resolve/727e8b594ced7825091038cb47823bd3dccdd806/sales_train_evaluation.csv,121736518,4b4a47c44c38380d2a9168216fea8c9ff2f31b1ddb772f8a0995952a038b8aa0,2026-12-25
+sell_prices.csv,https://huggingface.co/datasets/denephew/M5_Forecasting/resolve/727e8b594ced7825091038cb47823bd3dccdd806/sell_prices.csv,203395785,9da3ad1f8b8ccacdbdc70612191dd375ec24a4ac6625c24b75b3bc60b0bed2ef,2026-12-25

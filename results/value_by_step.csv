@@ -1,0 +1,16 @@
+case,variation_rule_saves,model_saves,delivery_within_days_saves
+Base case,65237.0,29184.0,133609.0
+All missed sales are lost,121790.0,32173.0,179657.0
+Margin 15%,42548.0,26101.0,121661.0
+Margin 35%,81610.0,28389.0,135791.0
+Holding cost 15% a year,57159.0,19805.0,94717.0
+Holding cost 40% a year,63780.0,39600.0,185932.0
+1% of leftovers wasted weekly,56651.0,50059.0,279964.0
+2% of leftovers wasted weekly,58047.0,68628.0,355457.0
+3% of leftovers wasted weekly,26126.0,96781.0,414220.0
+4% of leftovers wasted weekly,-411.0,77613.0,477886.0
+5% of leftovers wasted weekly,-860.0,90065.0,500425.0
+10% of leftovers wasted weekly,-2591.0,123326.0,576672.0
+15% of leftovers wasted weekly,-82196.0,145503.0,633538.0
+20% of leftovers wasted weekly,-24374.0,134158.0,639237.0
+30% of leftovers wasted weekly,-1555.0,125733.0,703476.0

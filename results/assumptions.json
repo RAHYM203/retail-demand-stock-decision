@@ -1,0 +1,67 @@
+{
+ "base": {
+  "margin": 0.246,
+  "holding": 0.25,
+  "lost_share": 0.4
+ },
+ "waste": [
+  0.0,
+  0.01,
+  0.02,
+  0.03,
+  0.04,
+  0.05,
+  0.1,
+  0.15,
+  0.2,
+  0.3
+ ],
+ "settings": {
+  "cover": [
+   "-1 extra weeks",
+   "-0.5 extra weeks",
+   "0 extra weeks",
+   "0.5 extra weeks",
+   "1 extra weeks",
+   "1.5 extra weeks",
+   "2 extra weeks",
+   "2.5 extra weeks",
+   "3 extra weeks",
+   "4 extra weeks",
+   "5 extra weeks",
+   "6 extra weeks",
+   "8 extra weeks"
+  ],
+  "textbook": [
+   "-1 std. dev.",
+   "-0.5 std. dev.",
+   "0 std. dev.",
+   "0.5 std. dev.",
+   "0.85 std. dev.",
+   "1.28 std. dev.",
+   "1.65 std. dev.",
+   "2 std. dev.",
+   "2.33 std. dev.",
+   "2.6 std. dev.",
+   "3 std. dev.",
+   "3.5 std. dev.",
+   "4 std. dev."
+  ],
+  "model": [
+   "20%",
+   "35%",
+   "50%",
+   "70%",
+   "80%",
+   "90%",
+   "95%",
+   "97.5%",
+   "99%",
+   "99.5%",
+   "99.5% +1/4",
+   "99.5% +1/2",
+   "99.5% +1"
+  ]
+ },
+ "test_revenue": 44884873.06933594
+}

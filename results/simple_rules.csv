@@ -1,0 +1,19 @@
+rule,average_weeks,spread_weeks,tuning_cost,test_cost,chosen
+cover,2,,381605.0,472223.0,False
+cover,4,,376907.0,466506.0,True
+cover,8,,393336.0,484033.0,False
+cover,13,,416141.0,510014.0,False
+textbook,2,13,345810.0,426556.0,False
+textbook,2,26,338795.0,418789.0,False
+textbook,2,52,334151.0,414825.0,False
+textbook,4,13,331715.0,408331.0,False
+textbook,4,26,327231.0,402949.0,False
+textbook,4,52,323477.0,401269.0,True
+textbook,8,13,333774.0,409844.0,False
+textbook,8,26,331057.0,407310.0,False
+textbook,8,52,329733.0,407483.0,False
+textbook,13,13,338670.0,414265.0,False
+textbook,13,26,339411.0,417604.0,False
+textbook,13,52,338686.0,416381.0,False
+past quantile,26,,344116.0,420721.0,True
+past quantile,52,,354260.0,434950.0,False
