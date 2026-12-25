@@ -1,0 +1,2 @@
+*.sql linguist-detectable
+site/data.js linguist-generated
