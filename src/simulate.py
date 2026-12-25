@@ -4,8 +4,7 @@ Every rule works the same way: at the end of each week, order enough to bring st
 up to a target. Rules differ only in how the target is set. Recorded sales stand in for demand. Unmet demand is lost.
 Money is stored at shelf-price value; src/decide.py turns it into cost.
 """
-import multiprocessing
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -92,7 +91,7 @@ def inputs(p, filled=False):
     price = p["price"][:, YEARS[0] - 1:LAST_WEEK].T
     if filled:
         import duckdb
-        m = duckdb.sql(f"SELECT * FROM '{BUILD}/missed_units.parquet'").df()
+        m = duckdb.connect().sql(f"SELECT * FROM '{BUILD}/missed_units.parquet'").df()
         k = p["keys"].reset_index().merge(m, on=["item_id", "store_id"])
         k = k[(k.week_no >= YEARS[0]) & (k.week_no <= LAST_WEEK)]
         np.add.at(demand, (k.week_no.to_numpy() - YEARS[0], k["index"].to_numpy()), np.rint(k.missed_units.to_numpy()))
@@ -120,7 +119,7 @@ if __name__ == "__main__":
     NAMES.to_csv(BUILD / "groups.csv", index=False)
     runs = {"h1": (1, False), "h2": (2, False), "filled": (2, True)}
     jobs = [(*run, method) for run in runs.values() for method in METHODS]
-    with ProcessPoolExecutor(4, multiprocessing.get_context("fork")) as pool:      # workers share the data loaded above
+    with ThreadPoolExecutor(4) as pool:            # threads share the data; numpy does the heavy work
         done = list(pool.map(simulate, jobs))
     for i, tag in enumerate(runs):
         # method, setting, week, department-store, waste rate, metric

@@ -1,6 +1,6 @@
 """Print docs/executive_memo.md to a one-page PDF and take the dashboard screenshot for the README.
 
-Needs Chrome or Chromium, so it is not part of `make all`: python3 src/render.py
+Needs Chrome or Chromium, so it is not part of src/run_all.py: python3 src/render.py
 """
 import re
 import shutil
@@ -34,7 +34,7 @@ if __name__ == "__main__":
         raise SystemExit("Chrome or Chromium is needed for this step")
     with tempfile.TemporaryDirectory() as folder:
         page = Path(folder) / "memo.html"
-        page.write_text(html((ROOT / "docs" / "executive_memo.md").read_text()))
+        page.write_text(html((ROOT / "docs" / "executive_memo.md").read_text(encoding="utf-8")), encoding="utf-8")
         subprocess.run([chrome, "--headless", "--no-sandbox", "--no-pdf-header-footer", f"--print-to-pdf={ROOT / 'docs' / 'executive_memo.pdf'}", page.as_uri()], check=True, capture_output=True)
     subprocess.run([chrome, "--headless", "--no-sandbox", "--hide-scrollbars", "--virtual-time-budget=4000", "--window-size=1280,960",
                     f"--screenshot={ROOT / 'docs' / 'img' / 'dashboard.png'}", (ROOT / "site" / "index.html").as_uri()], check=True, capture_output=True)

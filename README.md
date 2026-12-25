@@ -2,9 +2,9 @@
 
 A store manager orders once a week. Is it more expensive to order too much or too little, how much should they order, and is a forecasting model worth paying for?
 
-I used five years of real Walmart sales (30,490 product-store pairs, 59 million daily rows) to forecast demand, replayed a year of weekly orders, and put a dollar cost on every missed sale and spare unit.
+I used five years of real Walmart sales (30,490 product-store pairs, 59 million daily rows) to forecast demand, replayed a year of weekly orders, and put a dollar cost on every missed sale and spare unit. It is built with SQL (DuckDB), Python and LightGBM.
 
-For products that keep, running out costs more: one missed sale costs as much as storing a spare unit for 27 weeks. Order enough to cover demand 95% of the time. Once 4% to 5% of leftover stock spoils each week, extra stock stops paying.
+For products that keep, running out costs more: one missed sale costs as much as storing a spare unit for 27 weeks. Order enough to cover demand 95% of the time: in the simulation that costs $371K a year, against $941K at a 50% target. Once 4% to 5% of leftover stock spoils each week, extra stock stops paying.
 
 The forecasting model beats a well-tuned simple rule by $29K a year on $44.9 million of sales. That is a small gain, and it disappears if the long gaps in the sales records were empty shelves.
 
@@ -30,7 +30,7 @@ Delivery turned out to matter more than either forecasting step. Getting orders 
 
 ## How it works
 
-| Step | |
+| Step | What happens |
 |---|---|
 | Clean ([sql/](sql)) | DuckDB turns 59 million daily rows into 277 complete weeks and removes 12.3 million rows from before each product went on sale |
 | Forecast | LightGBM predicts a range of demand for the two weeks an order has to cover. Its middle forecast misses by 29% of units, against 33% for the average of the last four weeks |
@@ -52,12 +52,12 @@ Sales stand in for demand, so true demand is higher wherever a shelf was empty. 
 Python 3.13. The download is 325 MB and the run took about 30 minutes on 4 cores with 16 GB of memory, nearly all of it model training.
 
 ```
-make setup
-make all     # download, build, train, simulate, test
-make serve   # dashboard at http://localhost:8000
+pip install -r requirements.txt
+python src/run_all.py                      # download, build, train, simulate, test
+python -m http.server 8000 -d site         # dashboard at http://localhost:8000
 ```
 
-Published numbers are saved in `results/`. The tests check the headline figures in the documents against them. Without the downloaded data, `make test` runs the 15 checks that need only the saved results and skips the other 8.
+Published numbers are saved in [results/](results), with a short guide to each file. The tests check the headline figures in the documents against them. Without the downloaded data, `python -m pytest` runs the 15 checks that need only the saved results and skips the other 8.
 
 ## Source
 

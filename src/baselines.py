@@ -3,8 +3,7 @@
 Tries several averaging windows for each rule, plus a third rule that reads the target straight from past two-week totals.
 Costs use the base assumptions. The test-year column is shown for information and plays no part in the choice.
 """
-import multiprocessing
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pandas as pd
@@ -54,7 +53,7 @@ if __name__ == "__main__":
     P = load()
     DEMAND, PRICE = inputs(P)
     GROUPS, NAMES = store_groups(P)
-    with ProcessPoolExecutor(4, multiprocessing.get_context("fork")) as pool:      # workers share the data loaded above
+    with ThreadPoolExecutor(4) as pool:            # threads share the data; numpy does the heavy work
         rows = list(pool.map(yearly_cost, CANDIDATES))
     d = pd.DataFrame(rows).astype({"spread_weeks": "Int64"}).round({"tuning_cost": 0, "test_cost": 0})
     d["chosen"] = d.tuning_cost == d.groupby("rule").tuning_cost.transform("min")

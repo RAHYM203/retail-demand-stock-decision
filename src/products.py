@@ -28,6 +28,6 @@ if __name__ == "__main__":
     os.chdir(ROOT)
     with duckdb.connect("data/build/m5.duckdb") as con:
         con.execute("SET enable_progress_bar = false")
-        con.execute((ROOT / "sql/analysis/where_the_saving_is.sql").read_text())
+        con.execute((ROOT / "sql/analysis/where_the_saving_is.sql").read_text(encoding="utf-8"))
     for name in ("saving_by_class", "saving_by_rank"):
         print(pd.read_csv(ROOT / "results" / f"{name}.csv").to_string())

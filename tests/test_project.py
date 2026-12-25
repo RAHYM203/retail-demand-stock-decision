@@ -22,7 +22,7 @@ M = {m: i for i, m in enumerate(METRICS)}
 
 def needs_data():
     if not (ROOT / "data/build/m5.duckdb").exists():
-        pytest.skip("needs data/build, run `make all` first")
+        pytest.skip("needs data/build, run `python src/run_all.py` first")
 
 
 @pytest.fixture(scope="session")
@@ -178,7 +178,7 @@ def test_product_costs_add_up_to_the_base_case():
 
 
 def test_dashboard_data_matches_results():
-    text = (ROOT / "site/data.js").read_text()
+    text = (ROOT / "site/data.js").read_text(encoding="utf-8")
     d = json.loads(text[text.index("{"):text.rindex("}") + 1])
     assert d["base"] == BASE
     curve = pd.read_csv(ROOT / "results/cost_curve.csv")
@@ -188,16 +188,16 @@ def test_dashboard_data_matches_results():
 
 def test_numbers_in_text_come_from_results():
     """Every headline number quoted in a document must equal the value that src/publish.py wrote."""
-    facts = json.loads((ROOT / "results/headline.json").read_text())
+    facts = json.loads((ROOT / "results/headline.json").read_text(encoding="utf-8"))
     for name, keys in facts["quoted_in"].items():
-        text = (ROOT / name).read_text()
+        text = (ROOT / name).read_text(encoding="utf-8")
         for key in keys:
             assert facts["values"][key] in text, f"{key} = {facts['values'][key]} missing from {name}"
 
 
 def test_no_stale_dollar_amounts_in_text():
     """Any $...K amount in the documents has to exist in headline.json, so an old number cannot survive a rebuild."""
-    known = set(json.loads((ROOT / "results/headline.json").read_text())["values"].values())
+    known = set(json.loads((ROOT / "results/headline.json").read_text(encoding="utf-8"))["values"].values())
     for name in ("README.md", "docs/executive_memo.md", "docs/findings.md", "docs/data_quality.md", "docs/decisions.md"):
-        found = set(re.findall(r"\$\d+K", (ROOT / name).read_text()))
+        found = set(re.findall(r"\$\d+K", (ROOT / name).read_text(encoding="utf-8")))
         assert found <= known, f"{name}: {found - known}"
