@@ -90,7 +90,9 @@ function chart(curve, k, names, dept) {
   svg.onpointerleave = () => pick(k);
   svg.onkeydown = e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d) { e.preventDefault(); pick(at + d); } };
   pick(k);
-  $("chartNote").textContent = `The yellow label marks the advised target, chosen on the year before. A 95% target means stock is enough in 95 of 100 order periods.${cut ? " Bars marked ↑ go higher than shown." : ""}`;
+  // the curve is often flat around its low point, so say how far the target can move without costing much
+  const near = shown.map((p, j) => sum(p) <= low * 1.05 ? j : -1).filter(j => j >= 0), a = names[near[0]], b = names[near.at(-1)];
+  $("chartNote").textContent = `The yellow label marks the advised target, chosen on the year before. ${near.length > 1 ? `Targets from ${a} to ${b} cost within 5% of the lowest, so the exact choice matters little there. ` : ""}A 95% target means stock is enough in 95 of 100 order periods.${cut ? " Bars marked ↑ go higher than shown." : ""}`;
 }
 
 function draw() {

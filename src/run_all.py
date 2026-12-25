@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STEPS = ("download", "build", "forecast", "simulate", "baselines", "accuracy", "decide", "products", "publish")
+STEPS = ("download", "build", "forecast", "simulate", "baselines", "accuracy", "decide", "products", "robustness", "formula_check", "publish")
 
 if __name__ == "__main__":
     for step in STEPS:

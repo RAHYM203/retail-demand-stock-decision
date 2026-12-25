@@ -15,6 +15,7 @@
 | "Cover demand 95% of the time" | The target is the demand level that the model expects to be exceeded in 5 of 100 order periods |
 | Safety stock from past variation | Average of the last 4 weeks × weeks to cover, plus a number of standard deviations × √weeks to cover. The deviation uses the last 52 weeks |
 | Order period | The weeks an order must cover: two with delivery one week later, one with delivery before the next week |
+| Little or no extra stock | A target near 50%: order about what the model expects to sell |
 | Demand met | Value sold divided by value demanded |
 | Leftover stock | Units on the shelf at the end of a week |
 | Waste | A fixed share of leftover stock thrown away each week |

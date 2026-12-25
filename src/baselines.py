@@ -33,19 +33,31 @@ def past_quantiles(p, window):
     return np.stack(out)
 
 
+def cost_table(target, demand, price, groups, names):
+    """Base-case cost of every setting, shape (setting, week, department-store)."""
+    miss, keep, _ = unit_costs(**BASE)
+    x = np.stack([replay(target[..., k], demand, price, HORIZON - 1, np.zeros(1), groups, len(names))[:, :, 0]
+                  for k in range(target.shape[2])])
+    return x[..., METRICS.index("lost")] * miss + x[..., METRICS.index("left")] * keep
+
+
+def tuned_cost(c, names):
+    """Best setting per department on the first year, then its cost on the second.
+
+    Returns the first year's total and the second year's cost by week and department-store.
+    """
+    tune, test = 0, np.zeros((c.shape[1] - len(TUNE), len(names)))
+    for i in names.groupby("dept_id").groups.values():
+        a = c[:, WARM_UP:len(TUNE), i].sum((1, 2))
+        tune, test[:, i] = tune + a.min(), c[a.argmin(), len(TUNE):, i].T
+    return tune, test
+
+
 def yearly_cost(candidate):
-    """Cost in the tuning and the test year, with the best setting per department from the tuning year."""
     rule, level, spread = candidate
     target = past_quantiles(P, level) if rule == "past quantile" else targets(P, rule, HORIZON, level, spread)
-    miss, keep, _ = unit_costs(**BASE)
-    x = np.stack([replay(target[..., k], DEMAND, PRICE, HORIZON - 1, np.zeros(1), GROUPS, len(NAMES))[:, :, 0]
-                  for k in range(target.shape[2])])
-    c = x[..., METRICS.index("lost")] * miss + x[..., METRICS.index("left")] * keep       # setting, week, department-store
-    tune, test = 0, 0
-    for i in NAMES.groupby("dept_id").groups.values():
-        a, b = c[:, WARM_UP:len(TUNE), i].sum((1, 2)), c[:, len(TUNE):, i].sum((1, 2))
-        tune, test = tune + a.min(), test + b[a.argmin()]
-    return dict(rule=rule, average_weeks=level, spread_weeks=spread, tuning_cost=tune, test_cost=test)
+    tune, test = tuned_cost(cost_table(target, DEMAND, PRICE, GROUPS, NAMES), NAMES)
+    return dict(rule=rule, average_weeks=level, spread_weeks=spread, tuning_cost=tune, test_cost=test.sum())
 
 
 if __name__ == "__main__":

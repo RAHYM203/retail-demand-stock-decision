@@ -20,16 +20,16 @@ METRICS = ("demand", "lost", "left", "wasted", "demand_units", "lost_units", "le
 YEARS = list(TUNE) + list(TEST)
 
 
-def targets(p, method, horizon, level_weeks=None, spread_weeks=None):
+def targets(p, method, horizon, level_weeks=None, spread_weeks=None, years=YEARS, forecasts=("tune", "test")):
     """Order-up-to level, shape (weeks, products, settings)."""
     if method == "model":
-        q = np.concatenate([np.load(BUILD / f"model_{y}_h{horizon}.npy") for y in ("tune", "test")])
+        q = np.concatenate([np.load(BUILD / f"model_{y}_h{horizon}.npy") for y in forecasts])
         spread = q[..., -1] - q[..., QUANTILES.index(0.5)]
         return np.concatenate([q] + [(q[..., -1] + m * spread)[..., None] for m in (0.25, 0.5, 1)], axis=2)
     if level_weeks is None:
         level_weeks, spread_weeks = WINDOWS[method]
     out = []
-    for week in YEARS:
+    for week in years:
         u = p["units"][:, :week - 1]
         level = _mean(u[:, -level_weeks:])
         if method == "cover":
@@ -85,9 +85,9 @@ def replay(target, demand, price, lead, waste, groups, n_groups, by_product=Fals
     return out
 
 
-def inputs(p, filled=False):
-    demand = p["units"][:, YEARS[0] - 1:LAST_WEEK].T.copy()
-    price = p["price"][:, YEARS[0] - 1:LAST_WEEK].T
+def inputs(p, filled=False, years=YEARS):
+    demand = p["units"][:, years[0] - 1:years[-1]].T.copy()
+    price = p["price"][:, years[0] - 1:years[-1]].T
     if filled:
         import duckdb
         m = duckdb.connect().sql(f"SELECT * FROM '{BUILD}/missed_units.parquet'").df()

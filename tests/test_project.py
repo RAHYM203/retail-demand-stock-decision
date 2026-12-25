@@ -183,6 +183,18 @@ def test_dashboard_data_matches_results():
     assert lost * unit_costs(**BASE)[0] == pytest.approx(curve[curve.waste_rate == 0].cost_missed.sum(), rel=1e-4)
 
 
+def test_simulated_target_agrees_with_the_newsvendor_formula():
+    d = pd.read_csv(ROOT / "results/formula_check.csv")
+    assert np.allclose(d.formula, d.simulated_if_demand_waits, atol=0.06)
+    assert (d.simulated_if_demand_is_lost <= d.simulated_if_demand_waits).all()
+
+
+def test_second_year_table_repeats_the_base_case():
+    d = pd.read_csv(ROOT / "results/second_year.csv").set_index("test_weeks").loc["226-277"]
+    v = pd.read_csv(ROOT / "results/forecast_value.csv").set_index("case").loc["Base case"]
+    assert d.saving_vs_textbook == pytest.approx(v.saving_vs_textbook, abs=1)
+
+
 def test_numbers_in_text_come_from_results():
     facts = json.loads((ROOT / "results/headline.json").read_text(encoding="utf-8"))
     for name, keys in facts["quoted_in"].items():
@@ -194,6 +206,6 @@ def test_numbers_in_text_come_from_results():
 def test_no_stale_dollar_amounts_in_text():
     # every $...K amount in the documents must exist in headline.json
     known = set(json.loads((ROOT / "results/headline.json").read_text(encoding="utf-8"))["values"].values())
-    for name in ("README.md", "docs/executive_memo.md", "docs/findings.md", "docs/data_quality.md", "docs/decisions.md"):
+    for name in ("README.md", "site/index.html", "docs/executive_memo.md", "docs/findings.md", "docs/data_quality.md", "docs/decisions.md"):
         found = set(re.findall(r"\$\d+K", (ROOT / name).read_text(encoding="utf-8")))
         assert found <= known, f"{name}: {found - known}"

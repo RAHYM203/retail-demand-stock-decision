@@ -18,22 +18,22 @@ PARAMS = dict(objective="quantile", learning_rate=0.08, num_leaves=63, min_data_
 TREES, TRAIN_WEEKS, TRAIN_ROWS = 180, 104, 900_000
 
 
-def training_set(p, last_week, horizon, rows, use_price=True):
-    """Orders from the two years before last_week whose demand was fully known by last_week."""
+def training_set(p, last_week, horizon, rows, use_price=True, weeks=TRAIN_WEEKS):
+    """Orders from the `weeks` weeks (two years) before last_week whose demand was fully known by last_week."""
     rng = np.random.default_rng(7)
     X, y, w = [], [], []
-    origins = range(last_week - horizon - TRAIN_WEEKS + 1, last_week - horizon + 1)
+    origins = range(last_week - horizon - weeks + 1, last_week - horizon + 1)
     for t in origins:
         ok = np.flatnonzero(eligible(p, t))
-        ok = np.sort(rng.choice(ok, min(len(ok), rows // TRAIN_WEEKS), replace=False))
+        ok = np.sort(rng.choice(ok, min(len(ok), rows // weeks), replace=False))
         f, names, scale = features(p, t, horizon, use_price)
         X.append(f[ok]); y.append(demand_ahead(p, t, horizon)[ok] / scale[ok]); w.append(scale[ok])
     return np.vstack(X), np.concatenate(y), np.concatenate(w), names
 
 
-def run(p, year, horizon, rows, quantiles=QUANTILES, use_price=True):
+def run(p, year, horizon, rows, quantiles=QUANTILES, use_price=True, train_weeks=TRAIN_WEEKS):
     """Return forecasts with shape (weeks, products, quantiles). Entry i is the order for week year[i] onwards."""
-    X, y, w, names = training_set(p, year[0] - 1, horizon, rows, use_price)
+    X, y, w, names = training_set(p, year[0] - 1, horizon, rows, use_price, train_weeks)
     data = lgb.Dataset(X, y, weight=w, feature_name=names, categorical_feature=["dept", "store"], params=PARAMS, free_raw_data=False)
     models = [lgb.train({**PARAMS, "alpha": q}, data, TREES) for q in quantiles]
     out = []

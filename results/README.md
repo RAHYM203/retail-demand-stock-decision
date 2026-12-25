@@ -11,6 +11,9 @@ Written by the scripts in `src/` and `sql/`. In the files, `cover` is a fixed nu
 | `cost_curve.csv` | Cost of every target, from too little to too much |
 | `unit_costs.csv` | Cost of one missed, spare or spoiled unit |
 | `simple_rules.csv` | The 18 versions of the simple rules and the ones chosen |
+| `second_year.csv` | The same comparison one year earlier |
+| `finer_steps.csv` | The model's saving with finer steps between the settings |
+| `formula_check.csv` | Best target from the standard formula and from a simulation on invented demand |
 | `saving_by_class.csv`, `saving_by_rank.csv` | Which products bring in the model's saving |
 | `forecast_accuracy.csv`, `forecast_error_by_week.csv` | Forecast error by department, sales speed and week |
 | `forecast_calibration.csv` | How often demand stayed under each forecast level |

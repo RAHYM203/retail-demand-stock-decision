@@ -10,11 +10,17 @@ On a $10 product a missed sale costs $0.98 and a spare unit costs $0.036 a week 
 |---|---|---|---|
 | Yearly cost | $941K | $371K | $504K |
 
-95% is the cheapest target in six of seven departments. In HOUSEHOLD_2 it is 90%. If every missed sale is lost, the best target moves to 97.5% in all of them, so the exact number depends on the cost assumptions. The files are `unit_costs.csv`, `cost_curve.csv` and `stock_plan.csv` in [results/](../results).
+95% is the cheapest target in six of seven departments. In HOUSEHOLD_2 it is 90%. If every missed sale is lost, the best target moves to 97.5% in all of them, so the exact number depends on the cost assumptions. Targets from 95% to 97.5% cost within 5% of the lowest, so being slightly off does not matter much.
+
+To check the simulation, I compared it with the standard newsvendor formula: the cost of a missed sale divided by the cost of a missed sale plus the cost of a spare unit. That gives 96%. On invented demand, where I know the true answer, the simulated best target agrees with the formula as long as unmet demand waits for the next delivery. In a shop the sale is lost, which leaves more stock for the following week, and then the best target comes out lower than the formula (`formula_check.csv`).
+
+The other files are `unit_costs.csv`, `cost_curve.csv` and `stock_plan.csv` in [results/](../results).
 
 ## 2. Products that spoil
 
 One spoiled unit costs as much as 7.7 missed sales (3.1 if every missed sale is lost). When 2% of leftovers spoil each week, the best target is already down to 70% or 80%. At 4% it is 50%, meaning no safety stock, in five of seven departments, and at 5% in all of them. If every missed sale is lost, this happens between 10% and 15%.
+
+This is a gradual change, not a sharp line. At 5% spoilage the cost curve is nearly flat: any target from 50% to 70% is within 5% of the lowest cost, and 70% costs only 3% more than 50%. The formula gives 70% there. The safe conclusion is that a 95% target is far too high once stock spoils at this rate, and that little or no safety stock is enough.
 
 I don't know the real spoilage. For comparison, US supermarkets lost 11.6% to 12.7% of the fresh fruit, vegetables and meat supplied to them in 2011-12 ([USDA](https://ers.usda.gov/webdocs/publications/44100/59691_eib155_summary.pdf?v=4173.8)). That is a share of supply, while my rates are a share of weekly leftovers, so the two can't be compared directly.
 
@@ -22,7 +28,16 @@ I don't know the real spoilage. For comparison, US supermarkets lost 11.6% to 12
 
 Holding a fixed number of weeks of stock costs $467K. Setting safety stock from past variation costs $401K, which is $65K less. The model costs $372K. (This differs a little from the $371K above because here each department uses its own best target.)
 
-The model saves $29K compared with the variation rule, with a 95% range of $26K to $32K. That is $0.65 per $1,000 of sales. It is cheaper in all 10 stores but in only 5 of 7 departments: HOBBIES_2 and HOUSEHOLD_2 sell the slowest and do slightly better with the simple rule. The range only covers week-to-week variation in one year. If the cost assumptions are wrong, the saving can fall outside it.
+The model saves $29K compared with the variation rule, with a 95% range of $26K to $32K. That is $0.65 per $1,000 of sales. It is cheaper in all 10 stores but in only 5 of 7 departments: HOBBIES_2 and HOUSEHOLD_2 sell the slowest and do slightly better with the simple rule. The range only covers week-to-week variation in one year. It leaves out differences between years and wrong cost assumptions.
+
+**The year before.** I repeated the comparison one year earlier, choosing the settings on weeks 122 to 173 and measuring on weeks 174 to 225. Sales were $39.0 million.
+
+| | Fixed weeks | Past variation | Model | Model saves |
+|---|---|---|---|---|
+| Main test year | $467K | $401K | $372K | $29K ($26K to $32K) |
+| Year before | $445K | $385K | $363K | $22K ($19K to $25K) |
+
+The order of the three rules is the same, 95% is again the cheapest single target, and the model wins in all 10 stores and 6 of 7 departments. The two ranges do not overlap, so the saving differs from year to year by more than either range suggests. For another year I would expect roughly $19K to $32K, not exactly $29K. The model that chose the earlier year's settings had only 60 weeks to train on (`second_year.csv`).
 
 I tried 18 versions of the simple rules on the tuning year and kept the best of each type (`simple_rules.csv`). My first version of the variation rule, with an 8-week average and 26 weeks of variation, costs $6K more and made the model look better than it is.
 
@@ -47,7 +62,7 @@ If all of them were empty shelves, the model would cost $8K more than the simple
 
 ## 6. Delivery time
 
-If orders arrive before the next week starts, the stock has to cover one week instead of two, and the model's cost falls from $372K to $238K. The difference is $134K, or $257 per store per week, so faster delivery is worth paying for only below that price. I tested just these two delivery times.
+If orders arrive before the next week starts, the stock has to cover one week instead of two, and the model's cost falls from $372K to $238K. The difference is $134K, or $257 per store per week, so faster delivery is worth paying for only below that price. With the simple variation rule the difference is almost the same, $136K, so it does not depend on having the model. I tested just these two delivery times.
 
 For products that keep, delivery saved the most in all six cost cases, then the variation rule, then the model. Once 2% or more spoils, the model saves more than the variation rule does (`value_by_step.csv`).
 

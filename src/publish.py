@@ -117,6 +117,13 @@ def headline(curve, value, plan, acc):
     for share in (0.4, 1.0):
         rates = lean[share]
         flip[share] = f"{rates[rates > 0.5].index.min():.0%}"
+    def near(waste):                                                  # targets that cost at most 5% more than the cheapest one
+        total = curve[(curve.method == "model") & (curve.waste_rate == waste)].groupby(["setting_no", "setting"])[["cost_missed", "cost_holding", "cost_waste"]].sum().sum(axis=1)
+        return [name for _, name in total[total <= 1.05 * total.min()].index], total.droplevel(0) / total.min() - 1
+    near_dry, near_5 = near(0)[0], near(0.05)[0]
+    before = pd.read_csv(RESULTS / "second_year.csv").set_index("test_weeks").loc["174-225"]
+    finer = pd.read_csv(RESULTS / "finer_steps.csv").iloc[0]
+    formula = pd.read_csv(RESULTS / "formula_check.csv").set_index("waste_rate")
     base = plan[(plan.lost_share == 0.4) & (plan.waste_rate == 0) & (plan.method == "model")]
     v = dict(
         weeks_40=f"{a40.weeks_of_storage_equal_to_one_missed_sale:.0f} weeks", weeks_100=f"{a100.weeks_of_storage_equal_to_one_missed_sale:.0f} weeks",
@@ -129,14 +136,20 @@ def headline(curve, value, plan, acc):
         suspicious=f"{out.share_of_days:.0%}", met=f"{1 - base.lost_sales.sum() / base.revenue.sum():.0%}",
         flip=flip[0.4], flip_all_lost=flip[1.0], top20=f"{by_rank[0.2]:.0%}", top50=f"{by_rank[0.5]:.0%}",
         wins=f"{b.departments_where_model_wins:.0f} of 7", gap_pairs=f"{gaps.product_store_pairs / 30490:.0%}", gap_share=f"{gaps.share_of_saving:.0%}",
-        rule_gap=k(first - b.cost_textbook), fast_store_week=f"${(b.cost_model - fast.cost_model) / 520:,.0f}", saving_store=f"${b.saving_vs_textbook / 10:,.0f}",
+        near_dry=f"{near_dry[0]} to {near_dry[-1]}", near_5=f"{near_5[0]} to {near_5[-1]}", cost_of_70_at_5=f"{near(0.05)[1]['70%']:.0%}",
+        saving_before=k(before.saving_vs_textbook), low_before=k(before.low), high_before=k(before.high), revenue_before=f"${before.revenue / 1e6:.1f} million",
+        cover_before=k(before.cost_cover), textbook_before=k(before.cost_textbook), model_before=k(before.cost_model),
+        finer=k(finer.saving_vs_textbook), formula_dry=f"{formula.formula[0]:.0%}", formula_5=f"{formula.formula[0.05]:.0%}",
+        rule_fast=k(b.cost_textbook - fast.cost_textbook), rule_gap=k(first - b.cost_textbook), fast_store_week=f"${(b.cost_model - fast.cost_model) / 520:,.0f}", saving_store=f"${b.saving_vs_textbook / 10:,.0f}",
         stock_weeks=f"{(base.weeks_of_stock * base.revenue).sum() / base.revenue.sum():.1f} weeks",
     )
     money = ["none", "best", "saving", "low", "high", "saving_rule", "saving_fast", "revenue"]
-    quoted = {"README.md": money + ["weeks_40", "much", "error", "error_avg", "suspicious", "filled_loss", "met", "flip", "top20", "wins"],
-              "docs/executive_memo.md": money + ["weeks_40", "suspicious", "flip", "top20", "fast_store_week", "filled_loss"],
+    quoted = {"README.md": money + ["weeks_40", "much", "error", "error_avg", "suspicious", "filled_loss", "met", "near_5", "top20", "wins", "saving_before"],
+              "docs/executive_memo.md": money + ["weeks_40", "suspicious", "near_5", "top20", "fast_store_week", "filled_loss", "saving_before"],
               "docs/findings.md": money + ["weeks_40", "weeks_100", "waste_vs_miss", "waste_vs_miss_100", "much", "cover", "textbook", "model", "fast",
-                                           "per_1000", "error", "error_avg", "filled_loss", "flip", "flip_all_lost", "top20", "top50", "fast_store_week", "wins", "gap_pairs", "gap_share", "rule_gap"],
+                                           "per_1000", "error", "error_avg", "filled_loss", "flip", "flip_all_lost", "top20", "top50", "fast_store_week", "wins", "gap_pairs", "gap_share", "rule_gap",
+                                           "near_dry", "near_5", "cost_of_70_at_5", "saving_before", "low_before", "high_before", "revenue_before", "formula_dry", "formula_5", "rule_fast"],
+              "docs/decisions.md": ["finer", "saving", "rule_gap"],
               "docs/data_quality.md": ["saving", "filled_loss", "suspicious"]}
     json.dump(dict(values=v, quoted_in=quoted), open(RESULTS / "headline.json", "w"), indent=1)
     return v

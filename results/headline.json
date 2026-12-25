@@ -30,6 +30,20 @@
   "wins": "5 of 7",
   "gap_pairs": "13%",
   "gap_share": "48%",
+  "near_dry": "95% to 97.5%",
+  "near_5": "50% to 70%",
+  "cost_of_70_at_5": "3%",
+  "saving_before": "$22K",
+  "low_before": "$19K",
+  "high_before": "$25K",
+  "revenue_before": "$39.0 million",
+  "cover_before": "$445K",
+  "textbook_before": "$385K",
+  "model_before": "$363K",
+  "finer": "$28K",
+  "formula_dry": "96%",
+  "formula_5": "70%",
+  "rule_fast": "$136K",
   "rule_gap": "$6K",
   "fast_store_week": "$257",
   "saving_store": "$2,918",
@@ -52,9 +66,10 @@
    "suspicious",
    "filled_loss",
    "met",
-   "flip",
+   "near_5",
    "top20",
-   "wins"
+   "wins",
+   "saving_before"
   ],
   "docs/executive_memo.md": [
    "none",
@@ -67,10 +82,11 @@
    "revenue",
    "weeks_40",
    "suspicious",
-   "flip",
+   "near_5",
    "top20",
    "fast_store_week",
-   "filled_loss"
+   "filled_loss",
+   "saving_before"
   ],
   "docs/findings.md": [
    "none",
@@ -102,6 +118,21 @@
    "wins",
    "gap_pairs",
    "gap_share",
+   "rule_gap",
+   "near_dry",
+   "near_5",
+   "cost_of_70_at_5",
+   "saving_before",
+   "low_before",
+   "high_before",
+   "revenue_before",
+   "formula_dry",
+   "formula_5",
+   "rule_fast"
+  ],
+  "docs/decisions.md": [
+   "finer",
+   "saving",
    "rule_gap"
   ],
   "docs/data_quality.md": [
