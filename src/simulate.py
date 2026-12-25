@@ -1,8 +1,7 @@
 """Replay two years of weekly orders for every product, ordering rule, safety setting and waste rate.
 
-Every rule works the same way: at the end of each week, order enough to bring stock on the shelf plus stock on the way
-up to a target. Rules differ only in how the target is set. Recorded sales stand in for demand. Unmet demand is lost.
-Money is stored at shelf-price value; src/decide.py turns it into cost.
+At the end of each week every rule orders enough to bring stock on the shelf plus stock on the way up to its target.
+Recorded sales are used as demand, and unmet demand is lost. Money is at shelf price here; src/decide.py turns it into cost.
 """
 from concurrent.futures import ThreadPoolExecutor
 

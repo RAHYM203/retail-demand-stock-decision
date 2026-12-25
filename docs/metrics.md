@@ -5,7 +5,7 @@
 |---|---|
 | Week | Saturday to Friday, as in the source. The last two days of the data are dropped because they do not fill a week |
 | On sale | A product counts from the first week in which the store has a price for it |
-| Demand | Units sold. This is a stand-in: sales cannot exceed what was on the shelf, so true demand is higher |
+| Demand | Units sold. True demand is higher, because sales can't exceed what was on the shelf |
 | Forecast error | Sum of absolute errors divided by units sold. It weights products by volume and works with zeros |
 
 ## Simulated
@@ -31,6 +31,6 @@
 |---|---|---|---|
 | Margin | 24.6% | 15% to 35% | Gross profit rate for the whole company, [Walmart annual report, fiscal 2016](https://www.sec.gov/Archives/edgar/data/104169/000010416916000079/wmtars-1312016.htm). Margins by department are not public |
 | Missed sales truly lost | 40% | 100% | Shoppers facing an empty shelf: 31% go to another store and 9% do not buy; the rest switch product or wait (Gruen, Corsten and Bharadwaj 2002, table quoted in [this paper](https://epub.uni-regensburg.de/21309/1/Diskussionsbeitrag_Stock-out__management.pdf)) |
-| Storage cost | 25% of stock value a year | 15% to 40% | Common range of 20% to 30% ([NetSuite](https://www.netsuite.com/portal/resource/articles/inventory-management/inventory-carrying-costs.shtml)). It is a rule of thumb, not a measurement |
+| Storage cost | 25% of stock value a year | 15% to 40% | Common range of 20% to 30% ([NetSuite](https://www.netsuite.com/portal/resource/articles/inventory-management/inventory-carrying-costs.shtml)). This is a rule of thumb |
 | Weekly waste | 0% | up to 30% | Unknown for these products, so it is shown as a scenario |
 | Delivery | One week after ordering | Before the next week starts | Unknown, so both are shown |

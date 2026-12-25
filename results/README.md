@@ -1,6 +1,6 @@
 # Result files
 
-Written by the scripts in `src/` and `sql/`. In these files `cover` is a fixed number of weeks of stock, `textbook` is safety stock from past variation, and `model` is the LightGBM forecast.
+Written by the scripts in `src/` and `sql/`. In the files, `cover` is a fixed number of weeks of stock, `textbook` is safety stock from past variation, and `model` is the LightGBM forecast.
 
 | File | What it holds |
 |---|---|

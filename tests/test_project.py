@@ -62,7 +62,6 @@ def test_weeks_have_seven_days(con):
 
 
 def test_features_ignore_future_sales(panel):
-    """Changing every sale after the order date leaves the features as they were."""
     t = 230
     before = features(panel, t, 2)[0]
     changed = {**panel, "units": panel["units"].copy()}
@@ -71,7 +70,6 @@ def test_features_ignore_future_sales(panel):
 
 
 def test_training_ignores_the_year_it_is_judged_on(panel):
-    """The model for the test year must be the same whatever is sold in the test year."""
     last = TEST[0] - 1
     changed = {**panel, "units": panel["units"].copy()}
     changed["units"][:, last:] = 999
@@ -108,7 +106,6 @@ def test_simulation_by_hand_fast_delivery():
 
 @pytest.mark.parametrize("lead", [0, 1])
 def test_simulation_matches_a_plain_loop(lead):
-    """The same rules written as a loop over one product at a time."""
     rng = np.random.default_rng(5)
     target, demand = rng.integers(0, 15, (40, 30)), rng.poisson(5, (40, 30))
     left, lost = 0, 0
@@ -187,7 +184,6 @@ def test_dashboard_data_matches_results():
 
 
 def test_numbers_in_text_come_from_results():
-    """Every headline number quoted in a document must equal the value that src/publish.py wrote."""
     facts = json.loads((ROOT / "results/headline.json").read_text(encoding="utf-8"))
     for name, keys in facts["quoted_in"].items():
         text = (ROOT / name).read_text(encoding="utf-8")
@@ -196,7 +192,7 @@ def test_numbers_in_text_come_from_results():
 
 
 def test_no_stale_dollar_amounts_in_text():
-    """Any $...K amount in the documents has to exist in headline.json, so an old number cannot survive a rebuild."""
+    # every $...K amount in the documents must exist in headline.json
     known = set(json.loads((ROOT / "results/headline.json").read_text(encoding="utf-8"))["values"].values())
     for name in ("README.md", "docs/executive_memo.md", "docs/findings.md", "docs/data_quality.md", "docs/decisions.md"):
         found = set(re.findall(r"\$\d+K", (ROOT / name).read_text(encoding="utf-8")))

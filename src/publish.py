@@ -4,6 +4,7 @@ import json
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 import numpy as np
 import pandas as pd
 
@@ -11,76 +12,81 @@ from decide import BASE, SETTING, Sim, unit_costs
 from panel import RESULTS, ROOT
 from simulate import METHODS, WASTE
 
-INK, MUTED, GRID = "#191919", "#666666", "#e7e7e7"
-MISSED, HOLDING, WASTED, GREY = "#f47230", "#257de0", "#00b894", "#b9bec4"
 IMG = ROOT / "docs" / "img"
 RECENT = "Average of last 4 weeks"
-plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": MUTED, "axes.labelcolor": MUTED,
-                     "xtick.color": MUTED, "ytick.color": MUTED, "text.color": INK, "axes.titleweight": "bold", "axes.titlelocation": "left",
-                     "axes.titlesize": 12, "svg.hashsalt": "m5"})
+TAG = "#ffd23f"                                      # same yellow label as in the dashboard
+THEMES = {"": dict(ink="#1b1f23", soft="#596168", line="#dfe3e6", grey="#8492a0", miss="#a8321f", back="#ffffff"),
+          "_dark": dict(ink="#eef1f3", soft="#a9b2ba", line="#343a40", grey="#7f8d9b", miss="#f07a63", back="#0d1117")}
+FONT = next((f for f in ("Inter", "Segoe UI", "Arial") if f in font_manager.get_font_names()), "DejaVu Sans")
+plt.rcParams.update({"font.family": FONT, "font.size": 13, "svg.hashsalt": "m5",
+                     "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False})
 
 
-def save(fig, name):
-    fig.savefig(IMG / name, dpi=150, bbox_inches="tight", facecolor="white", metadata={"Software": None})
-    plt.close(fig)
+def dollars(v):
+    return rf"\${v / 1e6:.2f}M" if v >= 1e6 else rf"\${v / 1e3:.0f}K"
 
 
-def cost_chart(curve):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.9))
-    for ax, waste, title in ((axes[0], 0, "Stock that keeps: too little costs more.\nCheapest target: 95%"),
-                             (axes[1], 0.05, "If 5% of leftovers spoil each week, the\nanswer flips. Cheapest target: 50%")):
-        c = curve[(curve.method == "model") & (curve.waste_rate == waste) & (curve.setting_no < 10)]
-        c = c.groupby(["setting_no", "setting"], as_index=False)[["cost_missed", "cost_holding", "cost_waste"]].sum()
-        base = np.zeros(len(c))
-        for col, color, label in (("cost_missed", MISSED, "Too little: margin on missed sales"), ("cost_holding", HOLDING, "Too much: holding cost"),
-                                  ("cost_waste", WASTED, "Too much: waste")):
-            v = c[col].to_numpy() / 1e6
-            if v.sum():
-                ax.bar(c.setting, v, 0.74, base, color=color, label=label, edgecolor="white", linewidth=1)
-            base += v
-        k = int(base.argmin())
-        ax.annotate(rf"\${base[k]:.2f}M", (k, base[k]), (0, 6), textcoords="offset points", ha="center", weight="bold")
-        ax.set_title(title, pad=12)
-        ax.set_xlabel("Share of order periods the stock should cover")
-        ax.yaxis.grid(True, color=GRID); ax.set_axisbelow(True); ax.tick_params(length=0)
-        ax.tick_params(axis="x", labelsize=9)
-    axes[0].set_ylabel(r"Yearly cost, 10 stores (million \$; scales differ)")
-    fig.legend(*axes[1].get_legend_handles_labels(), loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.07))
-    fig.tight_layout()
-    save(fig, "cost_by_target.png")
+def draw(chart, name, *data):
+    """Save one chart twice, for GitHub's light and dark pages."""
+    for suffix, c in THEMES.items():
+        with plt.rc_context({"text.color": c["ink"], "axes.edgecolor": c["grey"], "axes.labelcolor": c["soft"], "xtick.color": c["soft"],
+                             "ytick.color": c["soft"], "axes.facecolor": c["back"]}):
+            fig = chart(c, *data)
+            fig.savefig(IMG / f"{name}{suffix}.png", dpi=170, bbox_inches="tight", pad_inches=0.15, facecolor=c["back"], metadata={"Software": None})
+            plt.close(fig)
 
 
-def value_chart(value):
+def cost_chart(c, curve):
+    """Total cost by target, with and without spoilage, on one scale."""
+    fig, ax = plt.subplots(figsize=(9.5, 4.8))
+    for waste, color, label in ((0.05, c["miss"], "5% of leftovers\nspoil each week"), (0, c["ink"], "Nothing spoils")):
+        d = curve[(curve.method == "model") & (curve.waste_rate == waste) & (curve.setting_no < 10)]
+        d = d.groupby(["setting_no", "setting"], as_index=False)[["cost_missed", "cost_holding", "cost_waste"]].sum()
+        total = d[["cost_missed", "cost_holding", "cost_waste"]].sum(axis=1)
+        k = int(total.idxmin())
+        ax.plot(d.setting, total / 1e6, color=color, linewidth=2.6, marker="o", markersize=5, clip_on=False)
+        ax.annotate(dollars(total[k]), (k, total[k] / 1e6), (0, 13), textcoords="offset points", ha="center", color="#1b1f23", weight="bold",
+                    bbox=dict(boxstyle="round,pad=0.3", facecolor=TAG, edgecolor="none"))
+        ax.annotate(label, (9, total[9] / 1e6), (12, 0), textcoords="offset points", va="center", color=color, weight="bold")
+    ax.set_xlim(-0.3, 9.1); ax.set_ylim(0, 5)
+    ax.set_yticks(range(6), ["0"] + [rf"\${v}M" for v in range(1, 6)])
+    ax.yaxis.grid(True, color=c["line"]); ax.set_axisbelow(True); ax.tick_params(length=0, pad=7)
+    ax.set_xlabel("Stock target: share of order periods the stock should cover", labelpad=10)
+    ax.set_title("Yearly cost in ten stores. The yellow label marks the cheapest target", loc="left", fontsize=13, pad=16)
+    return fig
+
+
+def value_chart(c, value):
     b, fast = value.loc["Base case"], value.loc["Delivery before the next week"]
-    bars = [("Fixed weeks of cover", b.cost_cover, GREY), ("Safety stock from past variation", b.cost_textbook, GREY),
-            ("Forecast model", b.cost_model, HOLDING), ("Forecast model + delivery\nbefore the next week starts", fast.cost_model, MISSED)]
-    fig, ax = plt.subplots(figsize=(9, 3.4))
-    for i, (label, v, color) in enumerate(bars):
-        ax.barh(i, v / 1e3, 0.62, color=color)
-        change = "" if i == 0 else f"   (saves ${(bars[i - 1][1] - v) / 1e3:,.0f}K more)"
-        ax.annotate((f"${v / 1e3:,.0f}K{change}").replace("$", r"\$"), (v / 1e3, i), (6, 0), textcoords="offset points", va="center")
-    ax.set_yticks(range(4), [x[0] for x in bars]); ax.invert_yaxis(); ax.tick_params(length=0)
-    ax.tick_params(axis="y", labelcolor=INK)
-    ax.set_xlim(0, 620); ax.set_xticks([]); ax.spines["bottom"].set_visible(False)
-    ax.set_title("A shorter wait for deliveries saves more than a better forecast", pad=22)
-    ax.text(0, 1.03, "Simulated yearly cost of missed sales and storage, 10 stores, stock that keeps. Transport cost not included", transform=ax.transAxes, color=MUTED, fontsize=10)
-    save(fig, "value_of_forecast.png")
+    bars = [("Fixed weeks of stock", b.cost_cover), ("Safety stock from past variation", b.cost_textbook),
+            ("Forecast model", b.cost_model), ("Forecast model, and delivery\nbefore the next week starts", fast.cost_model)]
+    fig, ax = plt.subplots(figsize=(9.5, 3.5))
+    for i, (_, v) in enumerate(bars):
+        ax.barh(i, v / 1e3, 0.5, color=c["ink"] if i == 3 else c["grey"])
+        ax.annotate(dollars(v), (v / 1e3, i), (8, 0), textcoords="offset points", va="center", weight="bold")
+        if i:
+            ax.annotate(f"saves {dollars(bars[i - 1][1] - v)}", (v / 1e3, i), (62, 0), textcoords="offset points", va="center", color=c["soft"])
+    ax.set_yticks(range(4), [x[0] for x in bars]); ax.invert_yaxis(); ax.tick_params(length=0, pad=8)
+    ax.tick_params(axis="y", labelcolor=c["ink"])
+    ax.set_xlim(0, 560); ax.set_xticks([]); ax.spines["bottom"].set_visible(False)
+    ax.set_title("Yearly cost in ten stores for stock that keeps. Transport is not included", loc="left", fontsize=13, pad=12)
+    return fig
 
 
-def accuracy_chart(acc):
+def accuracy_chart(c, acc):
     a = acc[acc.cut == "department"].pivot(index="group", columns="method", values="weighted_error") * 100
     a = a.sort_values("Forecast model", ascending=False)
-    fig, ax = plt.subplots(figsize=(9, 3.8))
+    fig, ax = plt.subplots(figsize=(9.5, 4))
     y = np.arange(len(a))
-    ax.hlines(y, a["Forecast model"], a[RECENT], color=GRID, linewidth=3)
-    ax.scatter(a[RECENT], y, s=70, color="#8a9098", label=RECENT, zorder=3)
-    ax.scatter(a["Forecast model"], y, s=70, color=HOLDING, label="Forecast model", zorder=3)
-    ax.set_yticks(y, a.index); ax.tick_params(length=0); ax.tick_params(axis="y", labelcolor=INK)
-    ax.set_xlim(0, 75); ax.xaxis.grid(True, color=GRID); ax.set_axisbelow(True)
-    ax.set_xlabel("Forecast error as % of units sold (lower is better)")
-    ax.set_title("The model beats a recent average in every department", pad=12)
-    ax.legend(frameon=False, loc="upper right")
-    save(fig, "accuracy_by_department.png")
+    ax.hlines(y, a["Forecast model"], a[RECENT], color=c["grey"], linewidth=2)
+    for method, color, side in (("Forecast model", c["ink"], "right"), (RECENT, c["grey"], "left")):
+        ax.scatter(a[method], y, s=80, color=color, zorder=3)
+        ax.annotate(method, (a[method].iloc[-1], y[-1]), (-10 if side == "right" else 10, 0), textcoords="offset points", ha=side, va="center",
+                    color=c["ink"] if side == "right" else c["soft"], weight="bold")
+    ax.set_yticks(y, a.index); ax.tick_params(length=0, pad=8); ax.tick_params(axis="y", labelcolor=c["ink"])
+    ax.set_xlim(0, 70); ax.xaxis.set_major_formatter("{x:.0f}%"); ax.xaxis.grid(True, color=c["line"]); ax.set_axisbelow(True)
+    ax.set_xlabel("Forecast error as a share of units sold (lower is better)", labelpad=10)
+    return fig
 
 
 def dashboard():
@@ -107,7 +113,10 @@ def headline(curve, value, plan, acc):
     first = rules.test_cost[8, 26]                                    # the first version of this rule, before its windows were tuned
     m = plan[plan.method == "model"].assign(lean=lambda x: x.setting.isin(["20%", "35%", "50%"]))
     lean = m.groupby(["lost_share", "waste_rate"]).lean.mean()         # share of departments where extra stock no longer pays
-    flip = {s: f"{next(w for (share, w), v in lean.items() if share == s and v > 0.5):.0%}" for s in (0.4, 1.0)}
+    flip = {}                                                         # lowest spoilage rate where that is most departments
+    for share in (0.4, 1.0):
+        rates = lean[share]
+        flip[share] = f"{rates[rates > 0.5].index.min():.0%}"
     base = plan[(plan.lost_share == 0.4) & (plan.waste_rate == 0) & (plan.method == "model")]
     v = dict(
         weeks_40=f"{a40.weeks_of_storage_equal_to_one_missed_sale:.0f} weeks", weeks_100=f"{a100.weeks_of_storage_equal_to_one_missed_sale:.0f} weeks",
@@ -137,6 +146,9 @@ if __name__ == "__main__":
     IMG.mkdir(parents=True, exist_ok=True)
     curve, plan, acc = (pd.read_csv(RESULTS / f"{f}.csv") for f in ("cost_curve", "stock_plan", "forecast_accuracy"))
     value = pd.read_csv(RESULTS / "forecast_value.csv").set_index("case")
-    cost_chart(curve); value_chart(value); accuracy_chart(acc); dashboard()
+    draw(cost_chart, "cost_by_target", curve)
+    draw(value_chart, "value_of_forecast", value)
+    draw(accuracy_chart, "accuracy_by_department", acc)
+    dashboard()
     for name, v in headline(curve, value, plan, acc).items():
         print(f"{name:16} {v}")

@@ -1,4 +1,4 @@
-"""Replay the test year product by product with the chosen settings, then find in SQL where the model earns its saving."""
+"""Replay the test year product by product with the chosen settings, then run the SQL that ranks products by saving."""
 import os
 
 import duckdb
@@ -28,6 +28,6 @@ if __name__ == "__main__":
     os.chdir(ROOT)
     with duckdb.connect("data/build/m5.duckdb") as con:
         con.execute("SET enable_progress_bar = false")
-        con.execute((ROOT / "sql/analysis/where_the_saving_is.sql").read_text(encoding="utf-8"))
+        con.execute((ROOT / "sql/analysis/product_saving.sql").read_text(encoding="utf-8"))
     for name in ("saving_by_class", "saving_by_rank"):
         print(pd.read_csv(ROOT / "results" / f"{name}.csv").to_string())

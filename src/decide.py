@@ -68,7 +68,7 @@ def compare(sim, waste=0, depts=slice(None), **a):
     out = {f"cost_{m}": w[i].sum() for i, m in enumerate(METHODS)}
     for i, m in enumerate(METHODS[:2]):
         lo, hi = interval(w[i] - w[2])
-        out |= {f"saving_vs_{m}": (w[i] - w[2]).sum(), f"low_vs_{m}": lo, f"high_vs_{m}": hi}
+        out.update({f"saving_vs_{m}": (w[i] - w[2]).sum(), f"low_vs_{m}": lo, f"high_vs_{m}": hi})
     return out
 
 

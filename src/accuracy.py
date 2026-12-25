@@ -56,7 +56,7 @@ if __name__ == "__main__":
                             pinball=round(pinball(g.actual, f, q), 4)))
     pd.DataFrame(cal).to_csv(RESULTS / "forecast_calibration.csv", index=False)
 
-    # error by order date: is the model better every week, or only on average?
+    # error by order date
     by_week = d.groupby("t").apply(lambda g: pd.Series({m: wape(g.actual, g[m]) for m in methods}), include_groups=False)
     by_week.index = [p["weeks"].week_start.iloc[t].date() for t in by_week.index]
     by_week.round(4).to_csv(RESULTS / "forecast_error_by_week.csv", index_label="first_week_covered")

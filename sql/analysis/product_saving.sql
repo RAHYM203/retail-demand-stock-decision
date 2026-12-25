@@ -1,5 +1,4 @@
--- Which products earn the model's saving? Products are ranked on the year BEFORE the test year,
--- so a store could draw up the same list in advance.
+-- Model saving by product. Products are ranked on sales in the year before the test year.
 -- Class A: the best sellers that bring in the first 80% of a store's sales. B: the next 15%. C: the rest.
 CREATE OR REPLACE TABLE product_class AS
 WITH year_before AS (
@@ -46,7 +45,7 @@ COPY (
     ORDER BY sales_class NULLS LAST, pattern NULLS LAST
 ) TO 'results/saving_by_class.csv' (HEADER);
 
--- If the model were used only for the best sellers of each store, how much of the saving would remain?
+-- Share of the saving that comes from the top 5%, 10%, ... of products in each store
 COPY (
     SELECT cut AS top_share_of_products, count(*) FILTER (rank_share <= cut) AS product_store_pairs,
            round(sum(saving) FILTER (rank_share <= cut)) AS saving,

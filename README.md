@@ -1,53 +1,49 @@
-# Too much stock or too little? Ordering for ten Walmart stores
+# How much stock should a Walmart store order?
 
-A store manager orders once a week. Is it more expensive to order too much or too little, how much should they order, and is a forecasting model worth paying for?
+I used five years of real sales from ten Walmart stores (30,490 product-store pairs, 59 million daily rows) to work out how much they should order each week. The project forecasts demand, replays a year of weekly orders, and compares the cost of missed sales with the cost of storing or throwing away extra stock. It is built with SQL (DuckDB), Python and LightGBM.
 
-I used five years of real Walmart sales (30,490 product-store pairs, 59 million daily rows) to forecast demand, replayed a year of weekly orders, and put a dollar cost on every missed sale and spare unit. It is built with SQL (DuckDB), Python and LightGBM.
+For products that keep, the cheapest choice was to order enough to cover demand 95% of the time. In the simulation this costs $371K a year. Ordering only the expected demand costs $941K, because one missed sale costs as much as storing a spare unit for 27 weeks. Going up to 99.5% is too much and costs $504K. If 4% to 5% of the leftover stock spoils every week, the extra stock is no longer worth it.
 
-For products that keep, running out costs more: one missed sale costs as much as storing a spare unit for 27 weeks. Order enough to cover demand 95% of the time: in the simulation that costs $371K a year, against $941K at a 50% target. Once 4% to 5% of leftover stock spoils each week, extra stock stops paying.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/cost_by_target_dark.png">
+  <img alt="Yearly cost by stock target. If nothing spoils, the 95% target is cheapest at $371K. If 5% of leftovers spoil each week, the 50% target is cheapest at $1.64M" src="docs/img/cost_by_target.png">
+</picture>
 
-The forecasting model beats a well-tuned simple rule by $29K a year on $44.9 million of sales. That is a small gain, and it disappears if the long gaps in the sales records were empty shelves.
+The sales and prices are real. The data has **no stock levels, margins or storage costs**, so I assumed the costs, based on published sources, and simulated every dollar amount. Walmart did not save this money.
 
-![Yearly cost by stock target](docs/img/cost_by_target.png)
-
-[One-page memo](docs/executive_memo.md) ([PDF](docs/executive_memo.pdf)) · [Findings](docs/findings.md) · Dashboard: open `site/index.html` and move the spoilage slider
-
-Sales and prices are real. The data has **no stock levels, margins or storage costs**, so every dollar figure comes from a simulation with costs I assumed. Walmart did not save this money.
+The [one-page memo](docs/executive_memo.md) ([PDF](docs/executive_memo.pdf)) is written for a store manager, and the details are in the [findings](docs/findings.md). To try other margins or spoilage rates, download the repository and open `site/index.html`.
 
 ![Dashboard](docs/img/dashboard.png)
 
-## Results
+## Is the forecast model worth it?
 
-Ordering only the expected demand costs $941K a year in missed sales and storage. Cover demand 95% of the time and that drops to $371K. Push on to 99.5% and it climbs back to $504K, because the extra stock costs more to keep than the sales it saves.
+I compared LightGBM with two rules that a store could run in a spreadsheet. The first keeps a fixed number of weeks of stock. The second sets safety stock from how much each product's sales varied in the past, and this alone saves $65K a year. LightGBM saves another $29K (95% range $26K to $32K) on sales of $44.9 million. It does better in 5 of 7 departments, and the top 20% of products in each store bring in 65% of what it saves.
 
-Most of the gain needs no machine learning. Setting safety stock from each product's own past variation, instead of a fixed number of weeks, saves $65K. The model adds $29K on top (95% range $26K to $32K) and wins in 5 of 7 departments. If you did want the model, start small: the top 20% of products in each store, ranked on the year before, bring in 65% of what it saves.
+I'm not sure about that $29K. About 10% of the product-days on sale are in long runs of zeros that are unusual for the product. If the shelves were empty on those days, the model learned the wrong demand and would cost $8K more than the simple rule. Checking this needs stock records, which are not in the data.
 
-Then there are the gaps. About 10% of product-days on sale fall in long runs of zeros that don't fit the product's usual pattern. If those were empty shelves, the model would cost $8K more than the simple rule, because it learned from the gaps. I can't settle this without stock records.
+Faster delivery saved more than the forecast did. With orders arriving before the next week starts instead of a week later, the cost drops by $134K. Extra transport cost is not included in that.
 
-Delivery turned out to matter more than either forecasting step. Getting orders before the next week starts, instead of a week later, saves $134K. Transport cost is not included.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/value_of_forecast_dark.png">
+  <img alt="Yearly cost by rule: fixed weeks $467K, safety stock $401K, forecast model $372K, model with faster delivery $238K" src="docs/img/value_of_forecast.png">
+</picture>
 
-![Value of each improvement](docs/img/value_of_forecast.png)
+## How I did it
 
-## How it works
+The SQL in [sql/](sql) loads the daily sales into DuckDB, removes 12.3 million rows from before the products went on sale, and adds up the rest into 277 full weeks. LightGBM then forecasts a range of demand for the two weeks that each order has to cover. Its middle forecast is wrong by 29% of units, compared with 33% if you just use the average of the last four weeks.
 
-| Step | What happens |
-|---|---|
-| Clean ([sql/](sql)) | DuckDB turns 59 million daily rows into 277 complete weeks and removes 12.3 million rows from before each product went on sale |
-| Forecast | LightGBM predicts a range of demand for the two weeks an order has to cover. Its middle forecast misses by 29% of units, against 33% for the average of the last four weeks |
-| Compare | The simple rules get the same tuning as the model. Settings are picked on one year and judged on the next |
-| Simulate | Weekly orders for every product. Stock carries over, unmet demand is lost, and a share of leftovers can spoil. At the chosen settings 98% of demand is met |
-| Cost | Margin 24.6% (Walmart annual report), 40% of missed sales really lost (Gruen and others, 2002), storage 25% of stock value a year |
-| Rank ([SQL](sql/analysis/where_the_saving_is.sql)) | Sorts products by sales and gaps to find where the model earns its saving |
+The simulation places one order a week for every product. Unsold stock stays on the shelf, a share of it can spoil, and demand that can't be met is lost. I picked the settings of all three rules on one year and measured their cost on the following year. The chosen targets met 98% of demand.
 
-[Definitions](docs/metrics.md) · [Data problems](docs/data_quality.md) · [Decisions and why](docs/decisions.md)
+I assumed a margin of 24.6% (Walmart annual report), storage at 25% of the stock value a year, and that 40% of missed sales are really lost (Gruen and others, 2002). The other values I tested are in [metrics.md](docs/metrics.md). Problems in the data are described in [data_quality.md](docs/data_quality.md) and my main choices in [decisions.md](docs/decisions.md). [product_saving.sql](sql/analysis/product_saving.sql) looks at which products the model helps with.
 
 ## Limits
 
-All departments share one margin and one storage cost. Real ones differ, and with product names hidden I can't tell which foods are fresh.
+- All departments have the same margin and storage cost here. Product names are hidden, so I can't tell which foods are fresh.
+- I used sales as demand. Real demand is higher whenever a shelf was empty.
+- Pack sizes, minimum orders and shelf space are left out.
+- The results come from one test year, and the data covers only part of what these stores sell.
 
-Sales stand in for demand, so true demand is higher wherever a shelf was empty. Pack sizes, minimum orders, shelf space and transport cost are left out. It is one test year, and the ten stores' data holds only part of what they sell.
-
-## Rebuild
+## Run it yourself
 
 Python 3.13. The download is 325 MB and the run took about 30 minutes on 4 cores with 16 GB of memory, nearly all of it model training.
 
@@ -57,7 +53,7 @@ python src/run_all.py                      # download, build, train, simulate, t
 python -m http.server 8000 -d site         # dashboard at http://localhost:8000
 ```
 
-Published numbers are saved in [results/](results), with a short guide to each file. The tests check the headline figures in the documents against them. Without the downloaded data, `python -m pytest` runs the 15 checks that need only the saved results and skips the other 8.
+The results are saved in [results/](results). The tests check that the main numbers in the documents match them. Without the downloaded data, `python -m pytest` runs the 15 checks that need only the saved results and skips the other 8.
 
 ## Source
 

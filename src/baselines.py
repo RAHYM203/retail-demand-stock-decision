@@ -1,7 +1,6 @@
-"""Pick the windows for the two simple rules on the tuning year, so that the forecast model has a fair opponent.
+"""Choose how many past weeks the simple rules use, by their cost on the tuning year.
 
-Tries several averaging windows for each rule, plus a third rule that reads the target straight from past two-week totals.
-Costs use the base assumptions. The test-year column is shown for information and plays no part in the choice.
+Also tries a third rule that takes the target from past two-week totals. The test-year cost is saved but not used to choose.
 """
 from concurrent.futures import ThreadPoolExecutor
 
