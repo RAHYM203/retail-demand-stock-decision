@@ -12,6 +12,7 @@ Written by the scripts in `src/` and `sql/`. In the files, `cover` is a fixed nu
 | `unit_costs.csv` | Cost of one missed, spare or spoiled unit |
 | `simple_rules.csv` | The 18 versions of the simple rules and the ones chosen |
 | `second_year.csv` | The same comparison one year earlier |
+| `cost_mix.csv`, `cost_mix_targets.csv` | The savings and cheapest targets when each department has its own random costs |
 | `finer_steps.csv` | The model's saving with finer steps between the settings |
 | `formula_check.csv` | Best target from the standard formula and from a simulation on invented demand |
 | `saving_by_class.csv`, `saving_by_rank.csv` | Which products bring in the model's saving |

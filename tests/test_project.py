@@ -12,7 +12,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from decide import BASE, interval, unit_costs          # noqa: E402
+from cost_mix import yearly_cost                        # noqa: E402
+from decide import BASE, Sim, interval, unit_costs     # noqa: E402
 from forecast import training_set                       # noqa: E402
 from panel import LAST_WEEK, TEST, demand_ahead, features, load      # noqa: E402
 from simulate import METRICS, WINDOWS, replay          # noqa: E402
@@ -193,6 +194,14 @@ def test_second_year_table_repeats_the_base_case():
     d = pd.read_csv(ROOT / "results/second_year.csv").set_index("test_weeks").loc["226-277"]
     v = pd.read_csv(ROOT / "results/forecast_value.csv").set_index("case").loc["Base case"]
     assert d.saving_vs_textbook == pytest.approx(v.saving_vs_textbook, abs=1)
+
+
+def test_department_costs_give_the_base_case_when_they_are_equal():
+    needs_data()
+    miss, keep, _ = unit_costs(**BASE)
+    total = yearly_cost(Sim("h2"), np.full((1, 7), miss), np.full((1, 7), keep))[0].sum(2)[:, 0]
+    v = pd.read_csv(ROOT / "results/forecast_value.csv").set_index("case").loc["Base case"]
+    assert total == pytest.approx([v.cost_cover, v.cost_textbook, v.cost_model], rel=1e-6)
 
 
 def test_numbers_in_text_come_from_results():

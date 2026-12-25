@@ -41,6 +41,8 @@
   "textbook_before": "$385K",
   "model_before": "$363K",
   "finer": "$28K",
+  "mix_low": "$24K",
+  "mix_high": "$41K",
   "formula_dry": "96%",
   "formula_5": "70%",
   "rule_fast": "$136K",
@@ -128,7 +130,9 @@
    "revenue_before",
    "formula_dry",
    "formula_5",
-   "rule_fast"
+   "rule_fast",
+   "mix_low",
+   "mix_high"
   ],
   "docs/decisions.md": [
    "finer",

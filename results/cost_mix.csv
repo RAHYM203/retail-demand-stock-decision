@@ -1,0 +1,5 @@
+result,low,middle,high,share_of_draws_where_true
+Variation rule instead of fixed weeks: yearly saving,76498.0,97253.0,119727.0,1.0
+Forecast model instead of variation rule: yearly saving,24011.0,32132.0,40800.0,1.0
+Delivery before the next week: yearly saving,135624.0,167063.0,198998.0,1.0
+"Delivery saves most, then the variation rule, then the model",,,,1.0

@@ -17,7 +17,7 @@ Safety stock based on past variation, not a fixed number of weeks, saves $65K. A
 
 ## What could be wrong
 
-- The margin (24.6%), the storage cost (25% of stock value a year) and the share of missed sales really lost (40%) are assumptions. Other values change the dollar amounts, but the order of the three savings stayed the same in all six cases I tested for products that keep.
+- The margin (24.6%), the storage cost (25% of stock value a year) and the share of missed sales really lost (40%) are assumptions. Other values change the dollar amounts, but for products that keep, the order of the three savings stayed the same in every case I tested.
 - About 10% of product-days are in unusual gaps in sales. If these were empty shelves, the model would cost $8K a year more than the simple rule.
 - Product names are hidden, so I can't say which foods are fresh.
 

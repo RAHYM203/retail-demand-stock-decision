@@ -124,6 +124,7 @@ def headline(curve, value, plan, acc):
     before = pd.read_csv(RESULTS / "second_year.csv").set_index("test_weeks").loc["174-225"]
     finer = pd.read_csv(RESULTS / "finer_steps.csv").iloc[0]
     formula = pd.read_csv(RESULTS / "formula_check.csv").set_index("waste_rate")
+    mix = pd.read_csv(RESULTS / "cost_mix.csv").set_index("result").loc["Forecast model instead of variation rule: yearly saving"]
     base = plan[(plan.lost_share == 0.4) & (plan.waste_rate == 0) & (plan.method == "model")]
     v = dict(
         weeks_40=f"{a40.weeks_of_storage_equal_to_one_missed_sale:.0f} weeks", weeks_100=f"{a100.weeks_of_storage_equal_to_one_missed_sale:.0f} weeks",
@@ -139,7 +140,7 @@ def headline(curve, value, plan, acc):
         near_dry=f"{near_dry[0]} to {near_dry[-1]}", near_5=f"{near_5[0]} to {near_5[-1]}", cost_of_70_at_5=f"{near(0.05)[1]['70%']:.0%}",
         saving_before=k(before.saving_vs_textbook), low_before=k(before.low), high_before=k(before.high), revenue_before=f"${before.revenue / 1e6:.1f} million",
         cover_before=k(before.cost_cover), textbook_before=k(before.cost_textbook), model_before=k(before.cost_model),
-        finer=k(finer.saving_vs_textbook), formula_dry=f"{formula.formula[0]:.0%}", formula_5=f"{formula.formula[0.05]:.0%}",
+        finer=k(finer.saving_vs_textbook), mix_low=k(mix.low), mix_high=k(mix.high), formula_dry=f"{formula.formula[0]:.0%}", formula_5=f"{formula.formula[0.05]:.0%}",
         rule_fast=k(b.cost_textbook - fast.cost_textbook), rule_gap=k(first - b.cost_textbook), fast_store_week=f"${(b.cost_model - fast.cost_model) / 520:,.0f}", saving_store=f"${b.saving_vs_textbook / 10:,.0f}",
         stock_weeks=f"{(base.weeks_of_stock * base.revenue).sum() / base.revenue.sum():.1f} weeks",
     )
@@ -148,7 +149,7 @@ def headline(curve, value, plan, acc):
               "docs/executive_memo.md": money + ["weeks_40", "suspicious", "near_5", "top20", "fast_store_week", "filled_loss", "saving_before"],
               "docs/findings.md": money + ["weeks_40", "weeks_100", "waste_vs_miss", "waste_vs_miss_100", "much", "cover", "textbook", "model", "fast",
                                            "per_1000", "error", "error_avg", "filled_loss", "flip", "flip_all_lost", "top20", "top50", "fast_store_week", "wins", "gap_pairs", "gap_share", "rule_gap",
-                                           "near_dry", "near_5", "cost_of_70_at_5", "saving_before", "low_before", "high_before", "revenue_before", "formula_dry", "formula_5", "rule_fast"],
+                                           "near_dry", "near_5", "cost_of_70_at_5", "saving_before", "low_before", "high_before", "revenue_before", "formula_dry", "formula_5", "rule_fast", "mix_low", "mix_high"],
               "docs/decisions.md": ["finer", "saving", "rule_gap"],
               "docs/data_quality.md": ["saving", "filled_loss", "suspicious"]}
     json.dump(dict(values=v, quoted_in=quoted), open(RESULTS / "headline.json", "w"), indent=1)

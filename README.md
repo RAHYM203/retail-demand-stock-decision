@@ -48,7 +48,8 @@ I assumed a margin of 24.6% (Walmart annual report), storage at 25% of the stock
 
 ## Limits
 
-- All departments have the same margin and storage cost here. Product names are hidden, so I can't tell which foods are fresh.
+- All departments have the same margin and storage cost here. I also gave each department its own random costs, 5,000 times, and the order of the savings never changed for products that keep.
+- Product names are hidden, so I can't tell which foods are fresh.
 - I used sales as demand. Real demand is higher whenever a shelf was empty.
 - Pack sizes, minimum orders and shelf space are left out.
 - The data ends in May 2016 and covers only part of what these stores sell.
@@ -63,7 +64,7 @@ python src/run_all.py                      # download, build, train, simulate, t
 python -m http.server 8000 -d site         # dashboard at http://localhost:8000
 ```
 
-Every number above is saved in [results/](results), and the tests check that the documents match it. Without the downloaded data, `python -m pytest` runs the 17 checks that need only the saved results and skips the other 8.
+Every number above is saved in [results/](results), and the tests check that the documents match it. Without the downloaded data, `python -m pytest` runs the 17 checks that need only the saved results and skips the other 9.
 
 ## Source
 

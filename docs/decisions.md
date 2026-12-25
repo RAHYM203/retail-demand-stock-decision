@@ -20,6 +20,6 @@ In the first run the best target was the lowest one I had when spoilage was high
 
 The simple rules changed the most. I had set them to an 8-week average and 26 weeks of variation without comparing anything. Tuning gave a 4-week average and 52 weeks of variation, and the model's saving went down by $6K, to $29K.
 
-After a review I checked the simulator against the standard stock formula and added the second test year. I had written that extra stock "no longer pays" at 4% to 5% spoilage. The cost curve is too flat there for such an exact statement, so the text now gives a range of targets.
+After a review I checked the simulator against the standard stock formula and added the second test year. I had written that extra stock "no longer pays" at 4% to 5% spoilage. The cost curve is too flat there for such an exact statement, so the text now gives a range of targets. In a second round I gave every department its own random costs (`src/cost_mix.py`), because equal costs were the assumption I trusted least.
 
 I had also counted Orthodox Easter as Easter, which marked a second week in most years. Fixing it moved the model's yearly cost by less than 0.1%.

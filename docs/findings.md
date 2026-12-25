@@ -48,6 +48,8 @@ The forecast error is 29% of units, against 33% for the average of the last four
   <img alt="Forecast error by department, model against the average of the last four weeks" src="img/accuracy_by_department.png">
 </picture>
 
+**Different costs in each department.** The base case uses one margin and one storage cost for all seven departments, which can't be true in a real store. So I drew random costs for each department separately, 5,000 times: a margin of 15% to 35%, storage at 15% to 40% a year, and 40% to 100% of missed sales lost. The model beat the simple rule every time, and the saving was between $24K and $41K in 95% of the draws. It is higher than in the base case because more missed sales count as lost. The order of the three savings (delivery, variation rule, model) never changed, and the cheapest target was between 90% and 99% in more than 99% of cases. This covers products that keep, and it does not solve the problem of the sales gaps in section 5 (`cost_mix.csv`, `cost_mix_targets.csv`).
+
 ## 4. Products that benefit most
 
 I ranked products by their sales in the year before the test year, which a store could also do in advance. The top 20% bring in 65% of the saving and the top half 86%. For the slow sellers the model adds almost nothing.
