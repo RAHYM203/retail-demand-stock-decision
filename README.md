@@ -58,3 +58,7 @@ The results are saved in [results/](results). The tests check that the main numb
 ## Source
 
 M5 competition data from Walmart, published by the University of Nicosia ([M5 repository](https://github.com/Mcompetitions/M5-methods)) and described in Makridakis, Spiliotis and Assimakopoulos (2022), *International Journal of Forecasting* 38(4). I found no explicit licence with the files, so they are not included here. Check the terms before any commercial use.
+
+## License
+
+[MIT](LICENSE) for the code and text of this project. It does not cover Walmart's M5 data.
