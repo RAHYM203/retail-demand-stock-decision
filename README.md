@@ -26,7 +26,7 @@ One missed sale costs as much as storing a spare unit for 27 weeks, so some extr
 
 ## Is the forecast model worth it?
 
-I compared LightGBM with two rules that a store could run in a spreadsheet. The first keeps a fixed number of weeks of stock. The second looks at how much each product's sales varied in the past and sets the safety stock from that. Moving from the first to the second saves $65K a year. LightGBM saves another $29K (95% range $26K to $32K). It does better in 5 of 7 departments, and the top 20% of products in each store bring in 65% of what it saves.
+I compared LightGBM with two rules that a store could run in a spreadsheet. The first keeps a fixed number of weeks of stock. The second looks at how much each product's sales varied in the past and sets the safety stock from that. Moving from the first to the second saves $65K a year. LightGBM saves another $29K (between $26K and $32K if I allow for normal week-to-week variation). It does better in 5 of 7 departments, and the top 20% of products in each store bring in 65% of what it saves.
 
 I'm not sure about that $29K. About 10% of the product-days on sale are in long runs of zeros that are unusual for the product. If the shelves were empty on those days, the model learned the wrong demand and would cost $8K more than the simple rule. Checking this needs stock records, which are not in the data.
 
@@ -42,7 +42,7 @@ Faster delivery saves more than the forecast does. If orders arrive before the n
 1. **Clean.** The SQL in [sql/](sql) loads the daily sales, removes 12.3 million rows from before the products went on sale, and adds up the rest into 277 full weeks.
 2. **Forecast.** LightGBM predicts a range of demand for the two weeks that each order has to cover. Its middle forecast is wrong by 29% of units, compared with 33% for the average of the last four weeks.
 3. **Simulate.** Every product gets one order a week. Unsold stock stays on the shelf, a share of it can spoil, and demand that can't be met is lost.
-4. **Compare.** All three rules choose their settings on one year and are judged on the next. The chosen targets met 98% of demand.
+4. **Compare.** All three rules choose their settings on one year and are judged on the next. The chosen targets met 98% of demand. That is more than 95% because a week that runs short still sells most of what customers want.
 
 I assumed a margin of 24.6% (Walmart annual report), storage at 25% of the stock value a year, and that 40% of missed sales are really lost (Gruen and others, 2002). The other values I tested are in [metrics.md](docs/metrics.md). Problems in the data are described in [data_quality.md](docs/data_quality.md) and my main choices in [decisions.md](docs/decisions.md).
 
